@@ -147,12 +147,17 @@
     border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
   }
   .tabbar button {
-    flex: 1; min-height: 56px; border: none; background: none; cursor: pointer;
+    flex: 1 1 0; min-width: 0; min-height: 56px; border: none; background: none; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    font-size: 10px; font-weight: 500; color: var(--text); opacity: .5;
+    font-size: clamp(9px, 2.6vw, 11px); font-weight: 500; color: var(--text); opacity: .5;
+    white-space: nowrap; overflow: hidden; padding: 4px 2px;
   }
   .tabbar button.on { opacity: 1; }
-  .tabbar button i { font-style: normal; font-size: 18px; }
+  .tabbar button i { font-style: normal; font-size: clamp(15px, 4.2vw, 18px); }
+  @media (max-width: 380px) {
+    .tabbar button { font-size: 9px; gap: 1px; min-height: 52px; }
+    .tabbar button i { font-size: 15px; }
+  }
   footer { text-align: center; margin-top: 28px; font-size: 11px; color: var(--muted); }
   footer b { color: var(--accent); }
   /* ---- Responsive : tablette et desktop ---- */
@@ -216,10 +221,10 @@ var TINTED = { legumes:1, fruits:1, proteines:1, surgele:1 };
 var KW = {
   legumes:"pomme de terre carotte oignon salade tomate courgette poivron concombre ail échalote brocoli avocat champignon poireau épinard haricot chou butternut châtaigne radis betterave endive céleri",
   fruits:"pomme poire banane orange clémentine kiwi fraise framboise raisin pêche ananas melon pastèque citron mangue myrtille litchi",
-  laitages:"lait beurre crème",
+  laitages:"lait beurre crème soja",
   yaourts:"yaourt skyr fromage blanc petit suisse dessert liégeois riz au lait semoule mousse danette actimel yop",
   fromages:"parmesan brie emmental comté mozzarella chèvre kiri camembert raclette",
-  petitdej:"corn flakes céréales café cappuccino thé tisane pain de mie brioche madeleine cracotte confiture miel pâte à tartiner cacahuète barre compote flocon muesli granola",
+  petitdej:"corn flakes céréales café cappuccino thé tisane pain de mie brioche madeleine cracotte confiture miel pâte à tartiner cacahuète barre compote flocon muesli granola nature valley cookie",
   gouter:"jus kinder biscuit gâteau",
   plaisir:"viennoiserie croissant donut muffin gaufre sablé",
   proteines:"œuf oeuf jambon saucisse poisson saumon tofu crevette gamba poulet bœuf boeuf steak porc saint-jacques huitre huître",
@@ -295,19 +300,54 @@ var uid = Date.now() % 1e6;
 function nid() { return "i" + (++uid); }
 
 var KEY = "ma-course-pwa";
+var HEBDO_TPL = null; // copie de la liste type (20/80 perso), pour le bouton de restauration
 function load() {
   try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.lists) return s; } catch (e) {}
-  return {
-    dark: false, activeId: "l1",
-    lists: [
+  var lists = [
       { id: "l1", name: "Hebdo", archived: false, items: [
-        it("Actimel yaourts à boire","yaourts",1,"paquet",1),
-        it("Yaourts végétaux coco","yaourts",1,"paquet",0),
-        it("Café","petitdej",1,"paquet",1),
-        it("Œufs","proteines",12,"pièce",1),
-        it("Riz thaï parfumé","feculents",1,"kg",0),
-        it("Sauce soja","asiatique",1,"bouteille",0),
-        it("Blocs WC","hygiene",1,"paquet",0)
+        it("Œufs plein air bio (Cultivons le Bon) ×12","proteines",12,"pièce",1),
+        it("Pur jus d'orange avec pulpe 1L","gouter",1,"bouteille",1),
+        it("Boisson soja vanille bio 1L","laitages",2,"brique",1),
+        it("GRANOLA Cookies cœur moelleux pépites 312g","gouter",1,"paquet",1),
+        it("Jambon supérieur (Le Charcutier)","proteines",1,"paquet",1),
+        it("Pur jus multifruits 2L","gouter",1,"bouteille",1),
+        it("Gnocchi 800g","feculents",1,"paquet",1),
+        it("ST MICHEL Madeleines pépites 400g","petitdej",1,"paquet",1),
+        it("Skyr nature 0% 850g","yaourts",1,"pot",1),
+        it("Cubes bouillon légumes (Maggi)","sauces",1,"boîte",1),
+        it("Pains au lait PASQUIER au levain 700g","petitdej",1,"paquet",1),
+        it("Bananes bio","fruits",10,"pièce",1),
+        it("Brie doux et crémeux 500g","fromages",1,"pièce",1),
+        it("Lait demi-écrémé UHT 6×1L","laitages",1,"pack",1),
+        it("Filets de poulet blanc 670g","proteines",1,"barquette",1),
+        it("Purée de pommes bio en bocal","petitdej",1,"bocal",1),
+        it("Chocolat Lindt","plaisir",1,"tablette",1),
+        it("Champignons blancs pieds coupés 500g","legumes",1,"barquette",1),
+        it("YOP fraise 825g","yaourts",1,"brique",1),
+        it("Concombre bio","legumes",1,"pièce",1),
+        it("Avocats à faire mûrir","fruits",3,"pièce",1),
+        it("Pancakes PASQUIER","petitdej",1,"paquet",1),
+        it("Suprêmes soufflés SAINT JEAN","proteines",1,"barquette",1),
+        it("GERVITA fromage blanc mousse","yaourts",1,"pot",1),
+        it("TANOSHI ramen au bœuf","asiatique",1,"paquet",1),
+        it("Gazpacho ALVALLE 1L","sauces",1,"brique",1),
+        it("Beurre moulé doux 250g","laitages",1,"pièce",0),
+        it("Frites McCain Just au four","surgele",1,"paquet",0),
+        it("Kiri 12 parts","fromages",1,"pack",0),
+        it("Dessert brassé coco (Andros) 4×100g","yaourts",1,"pack",0),
+        it("Coquillettes bio 500g","feculents",1,"paquet",0),
+        it("Linguine RUMMO","feculents",1,"paquet",0),
+        it("Butternut","legumes",1,"pièce",0),
+        it("Pommes de terre 2kg","legumes",1,"filet",0),
+        it("Tomates cerises grappes","legumes",1,"barquette",0),
+        it("Dés de jambon 2×75g","proteines",1,"pack",0),
+        it("COOKIE CRISP 375g","petitdej",1,"paquet",0),
+        it("Grilletine PASQUIER","gouter",1,"paquet",0),
+        it("Tartines châtaigne JARDIN BIO","petitdej",1,"paquet",0),
+        it("NATURE VALLEY caramel salé cacahuètes","petitdej",1,"boîte",0),
+        it("Café cappuccino (Nescafé)","petitdej",1,"pot",0),
+        it("Café MEO en grains 1kg","petitdej",1,"paquet",0),
+        it("Parmigiano Reggiano 200g","fromages",1,"pièce",0)
       ]},
       { id: "l2", name: "31 décembre", archived: false, items: [
         it("Gambas","proteines",1,"kg",0), it("Noix de Saint-Jacques","proteines",12,"pièce",0),
@@ -317,8 +357,9 @@ function load() {
         it("Salade mixte","legumes",1,"paquet",0), it("Charbon de bois","hygiene",1,"paquet",0),
         it("Châtaignes","legumes",500,"g",0), it("Butternut","legumes",1,"pièce",0)
       ]}
-    ]
-  };
+    ];
+  HEBDO_TPL = JSON.parse(JSON.stringify(lists[0].items));
+  return { dark: false, activeId: "l1", lists: lists };
 }
 function it(name, cat, qty, unit, fav) { return { id: nid(), name: name, cat: cat, qty: qty, unit: unit, note: "", fav: !!fav, checked: false }; }
 
@@ -497,6 +538,42 @@ function confirmRecipe() {
 
 function darkToggle() { S.dark = !S.dark; save(); render(); }
 
+// kcal estimées par article (par unité déclarée, multipliées par la quantité)
+var KCAL = [
+  ["œufs plein air",77],["jus d'orange",450],["soja vanille",390],["granola",1470],
+  ["jambon superieur",200],["jus multifruits",900],["gnocchi",1000],["madeleines",1820],
+  ["skyr",485],["bouillon",100],["pains au lait",2030],["bananes",107],["brie",1670],
+  ["lait demi-ecreme",276],["poulet blanc",740],["puree de pommes",360],["lindt",535],
+  ["champignons",110],["yop",726],["concombre",15],["avocats",160],["pancakes",980],
+  ["supremes",500],["gervita",420],["tanoshi",400],["gazpacho",320],["beurre",1863],
+  ["frites",1500],["kiri",560],["dessert brasse coco",420],["coquillettes",1770],
+  ["linguine",1770],["butternut",400],["pommes de terre",1620],["tomates cerises",45],
+  ["des de jambon",172],["cookie crisp",1500],["grilletine",1060],["tartines chatagne",875],
+  ["nature valley",470],["cappuccino",500],["cafe meo",0],["parmigiano",804]
+];
+function kcalOf(i) {
+  var n = norm(i.name);
+  for (var k = 0; k < KCAL.length; k++) if (n.indexOf(KCAL[k][0]) > -1) return KCAL[k][1] * i.qty;
+  return 0;
+}
+// prix indicatif moyen par article (base Auchan, par unité déclarée, multiplié par la quantité)
+var PRIX = [
+  ["œufs plein air",3.6],["jus d'orange",2.2],["soja vanille",1.9],["granola",2.6],
+  ["jambon superieur",3.2],["jus multifruits",3.2],["gnocchi",1.9],["madeleines",3.5],
+  ["skyr",2.6],["bouillon",1.5],["pains au lait",2.7],["bananes",0.35],["brie",4.5],
+  ["lait demi-ecreme",5.4],["poulet blanc",8.5],["puree de pommes",2.8],["lindt",2.5],
+  ["champignons",2.6],["yop",2.1],["concombre",1.2],["avocats",1.3],["pancakes",2.2],
+  ["supremes",3.8],["gervita",1.6],["tanoshi",2.8],["gazpacho",3.2],["beurre",2.4],
+  ["frites",3.5],["kiri",3.2],["dessert brasse coco",1.9],["coquillettes",1.6],
+  ["linguine",2.3],["butternut",2.5],["pommes de terre",3.2],["tomates cerises",2.5],
+  ["des de jambon",2.0],["cookie crisp",3.4],["grilletine",2.0],["tartines chatagne",3.2],
+  ["nature valley",3.5],["cappuccino",4.5],["cafe meo",12.9],["parmigiano",4.5]
+];
+function priceOf(i) {
+  var n = norm(i.name);
+  for (var k = 0; k < PRIX.length; k++) if (n.indexOf(PRIX[k][0]) > -1) return PRIX[k][1] * i.qty;
+  return 0;
+}
 function render() {
   document.documentElement.setAttribute("data-theme", S.dark ? "dark" : "light");
   var L = active();
@@ -513,6 +590,9 @@ function render() {
         '<button class="tick" data-act="toggle" data-id="' + i.id + '" aria-label="Cocher">' + (i.checked ? "✓" : "") + '</button>' +
         '<div class="lbl" data-act="toggle" data-id="' + i.id + '"><span class="n">' + esc(i.name) + '</span>' +
         (i.qty > 1 || i.unit !== "pièce" ? "<small>· " + i.qty + " " + esc(i.unit) + "</small>" : "") +
+        (function () { var k = kcalOf(i), p = priceOf(i), s = [];
+          if (k) s.push(k + " kcal"); if (p) s.push("≈" + p.toFixed(2).replace(".", ",") + " €");
+          return s.length ? '<small title="kcal : valeurs Ciqual · prix : moyenne indicative Auchan (commandes 2025-2026, hors promos)">· ' + s.join(" · ") + "</small>" : ""; })() +
         (i.note ? '<span class="note">' + esc(i.note) + "</span>" : "") + "</div>" +
         '<button class="fav' + (i.fav ? " on" : "") + '" data-act="fav" data-id="' + i.id + '">' + (i.fav ? "⭐" : "☆") + '</button>' +
         '<button class="del" data-act="del" data-id="' + i.id + '">🗑️</button></div>';
@@ -555,8 +635,16 @@ function render() {
     '<div class="cards-2">' +
     '<div class="card"><div class="prog-row"><b>' + esc(L.name) + "</b><small>" + done + "/" + total + " achetés</small></div>" +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Panier estimé : <b style="color:var(--accent)">≈ ' +
+    (function () { var s = 0, p = 0; L.items.forEach(function (i) { s += kcalOf(i); p += priceOf(i); });
+      return s ? Math.round(s).toLocaleString("fr-FR") + " kcal" : "—"; })() +
+    "</b> · <b style=\"color:var(--accent2,#e07a9b)\">≈ " +
+    (function () { var p = 0; L.items.forEach(function (i) { p += priceOf(i); });
+      return p ? p.toFixed(2).replace(".", ",") + " €" : "—"; })() + "</b></p>" +
+    '<p style="margin:2px 0 0;font-size:10.5px;color:var(--muted);opacity:.8">kcal : tables Ciqual · prix : moyenne indicative Auchan (commandes 2025-2026, hors promos)</p>' +
     '<div class="chips">' +
     '<button class="chip" data-act="uncheck">🔁 Tout décocher</button>' +
+    '<button class="chip" data-act="tpl">🧩 Restaurer la liste type</button>' +
     '<button class="chip" data-act="dup">⧉ Dupliquer</button>' +
     '<button class="chip" data-act="arch">📦 Archiver</button>' +
     '<button class="chip" data-act="export">📋 Exporter</button></div></div>' +
@@ -616,6 +704,14 @@ app.addEventListener("click", function (e) {
   else if (act === "unarch") unarch(id);
   else if (act === "add") addFromText(document.getElementById("quick").value);
   else if (act === "uncheck") uncheckAll();
+  else if (act === "tpl") {
+    if (confirm("Restaurer la liste type (tes 31 produits récurrents) sur la liste « " + active().name + " » ?\n\nLes articles actuels seront remplacés.")) {
+      var L = active();
+      L.items = JSON.parse(JSON.stringify(HEBDO_TPL));
+      L.items.forEach(function (i) { i.id = nid(); });
+      save(); render(); toast("Liste type restaurée 🧩");
+    }
+  }
   else if (act === "dup") dupList();
   else if (act === "arch") archList();
   else if (act === "export") exportText();

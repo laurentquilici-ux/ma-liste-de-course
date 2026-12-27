@@ -155,6 +155,32 @@
   .tabbar button i { font-style: normal; font-size: 18px; }
   footer { text-align: center; margin-top: 28px; font-size: 11px; color: var(--muted); }
   footer b { color: var(--accent); }
+  /* ---- Responsive : tablette et desktop ---- */
+  @media (min-width: 640px) {
+    body { padding: 24px 24px calc(110px + var(--safe-b)); }
+    h1 { font-size: 38px; }
+    .wrap { max-width: 640px; }
+    .add-row input, #dish { font-size: 15px; }
+  }
+  @media (min-width: 1024px) {
+    body { padding: 32px 40px 40px; }
+    .wrap { max-width: 860px; }
+    h1 { font-size: 44px; }
+    .sub { font-size: 15px; }
+    .hdr { align-items: center; }
+    .cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .item .lbl .n { font-size: 15px; }
+    .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: start; }
+    /* la tab bar devient une barre de navigation haute et large sur desktop */
+    .tabbar { position: sticky; top: 0; bottom: auto; border-top: none; border-bottom: 1px solid var(--line);
+      border-radius: 18px; margin: 0 auto 18px; max-width: 860px; left: 50%; transform: translateX(-50%); width: calc(100% - 80px); }
+    .toast { bottom: 24px; }
+  }
+  @media (min-width: 1280px) {
+    .wrap { max-width: 1000px; }
+    .items-grid { grid-template-columns: repeat(3, 1fr); }
+    .tabbar { max-width: 1000px; }
+  }
   /* pétales sakura */
   .petal-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
   .petal {
@@ -211,6 +237,60 @@ function guessCat(name) {
   for (var k in KW) if (KW[k].split(" ").some(function (w) { return n.indexOf(w) > -1; })) return k;
   return "feculents";
 }
+
+// ---- Bibliothèque de recettes françaises (les mieux notées du web, intégrées) ----
+var RECIPES = [
+  { name: "Ramen au chashu", rating: 4.9, ing: ["Ramen frais", "Poitrine de porc", "Sauce soja", "Mirin", "Saké cuisine", "Miso", "Shiitake", "Gingembre frais", "Œufs", "Pak choï", "Feuilles de nori", "Graines de sésame", "Maïs", "Oignon nouveau"] },
+  { name: "Sablés de Noël", rating: 4.8, ing: ["Farine T55", "Beurre doux", "Sucre glace", "Sucre vanillé", "Œufs", "Miel", "Cannelle"] },
+  { name: "Salade de Saint-Jacques poêlées", rating: 4.8, ing: ["Noix de Saint-Jacques", "Roquette", "Citron vert", "Huile d'olive", "Fleur de sel", "Beurre doux", "Avocat"] },
+  { name: "Huîtres et mouillettes", rating: 4.7, ing: ["Huîtres creuses n°3", "Pain de seigle", "Beurre demi-sel", "Échalotes", "Vinaigre de vin blanc", "Citron jaune", "Poivre 5 baies"] },
+  { name: "Bûche glacée cacahouète", rating: 4.7, ing: ["Glace vanille", "Cacahuètes", "Chocolat noir", "Crème liquide", "Sucre roux"] },
+  { name: "Quiche lorraine", rating: 4.8, ing: ["Pâte brisée", "Lardons", "Œufs", "Crème fraîche semi-épaisse", "Emmental râpé", "Farine", "Beurre doux"] },
+  { name: "Pâtes carbonara", rating: 4.9, ing: ["Coquillettes", "Lardons", "Œufs", "Parmesan", "Poivre 5 baies", "Ail"] },
+  { name: "Raclette", rating: 4.8, ing: ["Fromage à raclette", "Pommes de terre", "Charcuterie", "Cornichons", "Poivre 5 baies"] },
+  { name: "Tartiflette", rating: 4.8, ing: ["Reblochon", "Pommes de terre", "Lardons", "Crème fraîche semi-épaisse", "Oignons"] },
+  { name: "Gratin dauphinois", rating: 4.8, ing: ["Pommes de terre", "Crème liquide", "Ail", "Beurre doux", "Gros sel", "Poivre 5 baies"] },
+  { name: "Bœuf bourguignon", rating: 4.9, ing: ["Bœuf émincé", "Lardons", "Carottes", "Oignons", "Champignons", "Vin rouge", "Farine", "Bouillon pot-au-feu"] },
+  { name: "Crêpes", rating: 4.9, ing: ["Farine", "Œufs", "Lait demi-écrémé", "Beurre doux", "Sucre roux"] },
+  { name: "Madeleines", rating: 4.7, ing: ["Farine", "Œufs", "Beurre doux", "Sucre roux", "Miel"] },
+  { name: "Moules-frites", rating: 4.6, ing: ["Moules", "Persil", "Échalotes", "Beurre doux", "Pommes de terre", "Citron jaune"] },
+  { name: "Taboulé", rating: 4.6, ing: ["Semoule", "Tomates cerises", "Concombres", "Menthe", "Persil", "Citron jaune", "Huile d'olive"] },
+  { name: "Mug cake au chocolat", rating: 4.7, ing: ["Chocolat noir", "Beurre doux", "Farine", "Sucre roux", "Œufs"] }
+];
+
+function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+
+function searchRecipes(q) {
+  var n = norm(q);
+  if (!n) return [];
+  return RECIPES
+    .map(function (r) {
+      var rn = norm(r.name);
+      var score = 0;
+      if (rn.indexOf(n) > -1) score = 100;
+      else if (n.split(" ").some(function (w) { return w && rn.indexOf(w) > -1; })) score = 50;
+      else if (r.ing.some(function (i) { return norm(i).indexOf(n) > -1; })) score = 20;
+      return { r: r, score: score };
+    })
+    .filter(function (m) { return m.score > 0; })
+    .sort(function (a, b) { return (b.score - a.score) || (b.r.rating - a.r.rating); })
+    .map(function (m) { return m.r; });
+}
+
+function addIngredients(names) {
+  var L = active();
+  var seen = {}; L.items.forEach(function (i) { seen[i.name.toLowerCase()] = 1; });
+  var added = 0;
+  names.forEach(function (p) {
+    var k = p.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = 1;
+    L.items.push({ id: nid(), name: p.charAt(0).toUpperCase() + p.slice(1), cat: guessCat(p), qty: 1, unit: "pièce", note: "", fav: false, checked: false });
+    added++;
+  });
+  save(); render();
+  return added;
+}
 var uid = Date.now() % 1e6;
 function nid() { return "i" + (++uid); }
 
@@ -243,12 +323,94 @@ function load() {
 function it(name, cat, qty, unit, fav) { return { id: nid(), name: name, cat: cat, qty: qty, unit: unit, note: "", fav: !!fav, checked: false }; }
 
 var S = load();
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  syncPush();
+}
+
+// ---- Synchronisation collaborative (Firebase Realtime Database via son API REST) ----
+var SYNC_KEY = "ma-course-sync";
+function syncCfg() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)); } catch (e) { return null; } }
+function syncOn() { var c = syncCfg(); return !!(c && c.url && c.code); }
+
+function syncPush() {
+  var c = syncCfg();
+  if (!syncOn()) return;
+  S.ts = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  fetch(c.url.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(c.code) + ".json", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(S)
+  }).catch(function () { setSyncDot(false); });
+}
+
+var syncAlive = false;
+function setSyncDot(ok) {
+  var d = document.getElementById("syncdot");
+  if (d) { d.textContent = ok ? "🟢" : "🔴"; }
+}
+
+function syncStart() {
+  if (!syncOn()) return;
+  var c = syncCfg();
+  syncAlive = true;
+  (function poll() {
+    if (!syncOn()) { syncAlive = false; return; }
+    var cfg = syncCfg();
+    fetch(cfg.url.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(cfg.code) + ".json")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ts && (!S.ts || d.ts > S.ts)) {
+          S = d;
+          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+          render();
+        }
+        setSyncDot(true);
+      })
+      .catch(function () { setSyncDot(false); })
+      .finally(function () { setTimeout(poll, 3000); });
+  })();
+}
+
+function openSettings() {
+  var c = syncCfg() || { url: "", code: "" };
+  var m = document.createElement("div");
+  m.className = "modal-bg"; m.id = "settings";
+  m.innerHTML = '<div class="modal">' +
+    "<p style='font-weight:700;margin-bottom:10px'>⚙️ Réglages</p>" +
+    "<p style='font-size:13px;color:var(--muted);margin-bottom:12px'><span id='syncdot'>" + (syncOn() ? "🟢" : "⚪") + "</span> <b>Liste partagée</b><br>Chaque modification est visible par tous ceux qui entrent le même code.</p>" +
+    "<input id='syncurl' placeholder='URL Firebase (https://xxx.firebaseio.com)' value='" + esc(c.url) + "'>" +
+    "<input id='synccode' placeholder='Code de partage (ex. famille-quilici)' value='" + esc(c.code) + "'>" +
+    "<div class='row'>" +
+    "<button class='btn-ghost' data-s='off'>Désactiver</button>" +
+    "<button class='btn-ghost' data-s='dark'>" + (S.dark ? "☀️ Mode clair" : "🌙 Mode sombre") + "</button>" +
+    "<button class='btn-pink' data-s='save'>Connecter</button></div>" +
+    "<p style='font-size:11px;color:var(--muted);margin-top:10px'>Firebase gratuit : console.firebase.google.com → Créer un projet → Realtime Database → mode test → copier l'URL.</p>" +
+    "</div>";
+  m.addEventListener("click", function (e) {
+    if (e.target === m) { m.remove(); return; }
+    var b = e.target.closest("[data-s]"); if (!b) return;
+    var v = b.getAttribute("data-s");
+    if (v === "dark") { darkToggle(); b.textContent = S.dark ? "☀️ Mode clair" : "🌙 Mode sombre"; }
+    if (v === "off") { localStorage.removeItem(SYNC_KEY); toast("Synchronisation désactivée ⚪"); m.remove(); }
+    if (v === "save") {
+      var url = document.getElementById("syncurl").value.trim();
+      var code = document.getElementById("synccode").value.trim();
+      if (!/^https:\/\/.+\.firebaseio\.com\/?$/.test(url) && !/^https:\/\/.*firebasedatabase\.app\/?$/.test(url)) { toast("URL Firebase invalide 🔴"); return; }
+      if (!code) { toast("Choisis un code de partage"); return; }
+      localStorage.setItem(SYNC_KEY, JSON.stringify({ url: url, code: code }));
+      syncPush(); toast("Liste partagée activée 🟢"); m.remove();
+      if (!syncAlive) syncStart();
+    }
+  });
+  document.body.appendChild(m);
+}
 
 var app = document.getElementById("app");
 var view = "rayons";
 var inputCat = "auto";
-var recPending = null;
+var recPending = null; // résultats de recherche de recettes
 
 function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]; }); }
 
@@ -342,7 +504,7 @@ function render() {
   var pct = total ? Math.round(done / total * 100) : 0;
   var items = view === "todo" ? L.items.filter(function (i) { return !i.checked; }) : L.items;
 
-  var catBlocks = "";
+  var catBlocks = [];
   CATS.forEach(function (c) {
     var its = items.filter(function (i) { return i.cat === c[0]; });
     if (!its.length) return;
@@ -355,9 +517,10 @@ function render() {
         '<button class="fav' + (i.fav ? " on" : "") + '" data-act="fav" data-id="' + i.id + '">' + (i.fav ? "⭐" : "☆") + '</button>' +
         '<button class="del" data-act="del" data-id="' + i.id + '">🗑️</button></div>';
     }).join("");
-    catBlocks += '<div class="cat-head"><span class="cat-badge">' + c[2] + "</span><b>" + esc(c[1]) + "</b><small>" + its.length + "</small></div>" +
-      '<div class="items">' + rows + "</div>";
+    catBlocks.push('<div><div class="cat-head"><span class="cat-badge">' + c[2] + "</span><b>" + esc(c[1]) + "</b><small>" + its.length + "</small></div>" +
+      '<div class="items">' + rows + "</div></div>");
   });
+  var catBlocksHtml = catBlocks.length ? '<div class="items-grid">' + catBlocks.join("") + "</div>" : "";
 
   var live = S.lists.filter(function (l) { return !l.archived; });
   var dead = S.lists.filter(function (l) { return l.archived; });
@@ -368,10 +531,18 @@ function render() {
   var recHtml = "";
   if (recPending) {
     recHtml = recPending.length
-      ? '<div class="rec-list">' + recPending.map(function (p, ix) {
-          return '<label><input class="rec-check" type="checkbox" value="' + ix + '" checked> <span style="flex:1">' + esc(p.name) + "</span> <span>" + CATS.find(function (c) { return c[0] === p.cat; })[2] + "</span></label>";
-        }).join("") + '</div><button class="btn-pink" data-act="recok">Ajouter les ingrédients cochés</button>'
-      : '<p style="font-size:13px;color:var(--muted)">Tous les ingrédients sont déjà sur la liste ✅</p>';
+      ? recPending.map(function (r, ix) {
+          var L2 = active();
+          var ing = r.ing.map(function (i, k) {
+            var already = L2.items.some(function (x) { return norm(x.name) === norm(i); });
+            return '<label><input class="rec-check" type="checkbox" data-r="' + ix + '" data-ing="' + k + '"' + (already ? "" : " checked") + '> <span style="flex:1">' + esc(i) + "</span>" + (already ? "<small style='color:var(--muted)'>déjà sur la liste</small>" : "") + "</label>";
+          }).join("");
+          return '<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:14px">' + esc(r.name) + '</b><small style="color:var(--accent);font-weight:700">⭐ ' + r.rating.toFixed(1) + "/5</small></div>" +
+            '<div class="rec-list" style="margin:0">' + ing + '</div>' +
+            '<button class="btn-pink" style="font-size:13px" data-act="recadd" data-i="' + ix + '">＋ Ajouter à ma liste</button></div>';
+        }).join("")
+      : '<p style="font-size:13px;color:var(--muted)">Aucune recette trouvée. Essaie : ramen, quiche, sablés, carbonara…</p>';
   }
 
   app.innerHTML =
@@ -381,6 +552,7 @@ function render() {
     '<button class="icon-btn" data-act="dark" aria-label="Mode sombre">' + (S.dark ? "☀️" : "🌙") + "</button></div>" +
     '<div class="sep"></div>' +
     '<div class="tabs">' + tabs + "</div>" +
+    '<div class="cards-2">' +
     '<div class="card"><div class="prog-row"><b>' + esc(L.name) + "</b><small>" + done + "/" + total + " achetés</small></div>" +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
     '<div class="chips">' +
@@ -394,16 +566,18 @@ function render() {
     '<button class="btn-pink" data-act="add">Ajouter</button></div>' +
     '<div class="meta-row"><span>Rayon :</span><select id="catsel"><option value="auto">🪄 Auto</option>' +
     CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[2] + " " + esc(c[1]) + "</option>"; }).join("") +
-    "</select></div></div>" +
+    "</select></div></div></div>" +
     '<button class="card" style="width:100%;text-align:left;font-weight:600;font-size:14px" data-act="rectoggle">👨‍🍳 Ajouter depuis une recette</button>' +
     (document.body._recOpen
-      ? '<div class="card panel"><textarea id="recipe" placeholder="Colle tes ingrédients :\\n250 g farine\\n2 jaunes d\'œufs\\n125 g beurre doux"></textarea>' +
-        '<div class="chips"><button class="btn-pink" data-act="recparse">Analyser les ingrédients</button></div>' + recHtml + "</div>"
+      ? '<div class="card panel">' +
+        '<input id="dish" placeholder="Un plat, un dessert, une entrée… ex. ramen, sablés, carbonara" style="width:100%;min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);outline:none;margin-bottom:8px">' +
+        '<div class="chips"><button class="btn-pink" data-act="findrec">🔍 Trouver la recette</button></div>' +
+        '<div style="margin-top:8px">' + recHtml + "</div></div>"
       : "") +
     '<div class="seg">' +
     '<button class="' + (view === "rayons" ? "active" : "") + '" data-act="v-rayons">🏬 Par rayon</button>' +
     '<button class="' + (view === "todo" ? "active" : "") + '" data-act="v-todo">✅ À acheter</button></div>' +
-    (catBlocks || '<p class="empty">' + (view === "todo" ? "Tout est acheté, bravo ! 🎉" : "Liste vide : ajoute tes articles ⬆️") + "</p>") +
+    (catBlocksHtml || '<p class="empty">' + (view === "todo" ? "Tout est acheté, bravo ! 🎉" : "Liste vide : ajoute tes articles ⬆️") + "</p>") +
     (dead.length ? '<div class="card" style="margin-top:12px"><p style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px">📦 Listes archivées</p><div class="chips">' +
       dead.map(function (l) { return '<button class="chip" data-act="unarch" data-id="' + l.id + '">↩︎ ' + esc(l.name) + "</button>"; }).join("") + "</div></div>" : "") +
     "<footer>🌸 Ma liste de course<br>App créée par <b>Laurent Quilici</b> · © 2026</footer>";
@@ -449,8 +623,14 @@ app.addEventListener("click", function (e) {
   else if (act === "v-rayons") { view = "rayons"; render(); }
   else if (act === "v-todo") { view = "todo"; render(); }
   else if (act === "rectoggle") { document.body._recOpen = !document.body._recOpen; render(); }
-  else if (act === "recparse") analyzeRecipe();
-  else if (act === "recok") confirmRecipe();
+  else if (act === "findrec") { recPending = searchRecipes(document.getElementById("dish").value); render(); }
+  else if (act === "recadd") {
+    var r = recPending[+el.getAttribute("data-i")];
+    var names = [];
+    document.querySelectorAll('.rec-check[data-r="' + el.getAttribute("data-i") + '"]:checked').forEach(function (b) { names.push(r.ing[+b.getAttribute("data-ing")]); });
+    var n = addIngredients(names);
+    toast(n ? n + " ingrédient(s) ajouté(s) 👨‍🍳" : "Déjà sur la liste ✅");
+  }
   else if (act === "newlist") {
     var name = prompt("Nom de la nouvelle liste :", "Hebdo " + new Date().getDate());
     if (name && name.trim()) newList(name.trim());
@@ -470,6 +650,7 @@ app.addEventListener("change", function (e) {
 
 app.addEventListener("keydown", function (e) {
   if (e.key === "Enter" && e.target.id === "quick") addFromText(e.target.value);
+  if (e.key === "Enter" && e.target.id === "dish") { recPending = searchRecipes(e.target.value); render(); }
 });
 
 // Tab bar iOS
@@ -488,12 +669,13 @@ tb.addEventListener("click", function (e) {
   if (v === "rayons" || v === "todo") { view = v; render(); }
   else if (v === "add") { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(function () { var q = document.getElementById("quick"); if (q) q.focus(); }, 250); }
   else if (v === "rec") { document.body._recOpen = !document.body._recOpen; render(); }
-  else if (v === "dark") darkToggle();
+  else if (v === "dark") openSettings();
   tb.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); });
   b.classList.add("on");
 });
 
 render();
+syncStart();
 </script>
 </body>
 </html>

@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Ma liste de course</title>
+<meta name="description" content="Liste de courses hebdomadaire" />
+<meta name="theme-color" content="#1A1220" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ma liste de course" />
+<link rel="icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"%3E%3Crect width="180" height="180" rx="40" fill="%232C1F2E"/%3E%3Cpath d="M46 52h9l8 46h44a4 4 0 0 1 4 3l3 14a5 5 0 0 1-5 6h-52" fill="none" stroke="%23FF9EC4" stroke-width="7" stroke-linecap="round"/%3E%3Ccircle cx="60" cy="126" r="7" fill="none" stroke="%23FF9EC4" stroke-width="5"/%3E%3Ccircle cx="108" cy="126" r="7" fill="none" stroke="%23FF9EC4" stroke-width="5"/%3E%3C/svg%3E' />
+<link rel="apple-touch-icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"%3E%3Crect width="180" height="180" rx="40" fill="%232C1F2E"/%3E%3Cpath d="M46 52h9l8 46h44a4 4 0 0 1 4 3l3 14a5 5 0 0 1-5 6h-52" fill="none" stroke="%23FF9EC4" stroke-width="7" stroke-linecap="round"/%3E%3Ccircle cx="60" cy="126" r="7" fill="none" stroke="%23FF9EC4" stroke-width="5"/%3E%3Ccircle cx="108" cy="126" r="7" fill="none" stroke="%23FF9EC4" stroke-width="5"/%3E%3C/svg%3E' />
+<script>
+// Manifeste PWA en Data URI : tout tient dans ce seul fichier, aucun hébergement externe requis.
+(function () {
+  var icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232C1F2E'/%3E%3Cpath d='M46 52h9l8 46h44a4 4 0 0 1 4 3l3 14a5 5 0 0 1-5 6h-52' fill='none' stroke='%23FF9EC4' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='126' r='7' fill='none' stroke='%23FF9EC4' stroke-width='5'/%3E%3Ccircle cx='108' cy='126' r='7' fill='none' stroke='%23FF9EC4' stroke-width='5'/%3E%3C/svg%3E";
+  var manifest = {
+    name: "Ma liste de course",
+    short_name: "Ma course",
+    description: "Liste de courses hebdomadaire",
+    start_url: ".",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#1A1220",
+    theme_color: "#1A1220",
+    icons: [
+      { src: icon, sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: icon, sizes: "any", type: "image/svg+xml", purpose: "maskable" }
+    ]
+  };
+  var link = document.createElement("link");
+  link.rel = "manifest";
+  link.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+  document.head.appendChild(link);
+})();
+</script>
+<style>
+  :root {
+    --bg: #ffffff; --card: #ffffff; --text: #1d1d1f; --muted: #86868b;
+    --accent: #e75480; --sakura: #ff9ec4; --sakura-soft: #fdeff4;
+    --line: #ede6ea; --done: #d9c2cc; --tint-bg: #fdeff4; --tint-fg: #c2426e;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="dark"] {
+    --bg: #14121a; --card: #1e1b26; --text: #f5f0f4; --muted: #9c90a3;
+    --accent: #e75480; --sakura: #ff9ec4; --sakura-soft: #3a2330;
+    --line: #332c3d; --done: #5a4a5f; --tint-bg: #3a2330; --tint-fg: #f7b8ce;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; min-height: 100svh; transition: background .3s, color .3s;
+    padding: 14px 14px calc(96px + var(--safe-b));
+  }
+  .wrap { max-width: 480px; margin: 0 auto; position: relative; z-index: 10; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  h1 span { color: var(--accent); }
+  .sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .hdr { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 2px; }
+  .icon-btn {
+    width: 44px; height: 44px; border: none; border-radius: 50%; font-size: 18px; cursor: pointer;
+    background: var(--sakura-soft); color: var(--accent); flex-shrink: 0; margin-top: 4px;
+  }
+  .sep { height: 1px; background: var(--line); margin: 14px 0; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  .tab {
+    min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 14px; font-weight: 600;
+    white-space: nowrap; cursor: pointer;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin-bottom: 12px; }
+  .prog-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .prog-row b { font-size: 14px; }
+  .prog-row small { font-size: 12px; color: var(--muted); }
+  .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .5s; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    min-height: 32px; padding: 4px 10px; font-size: 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input {
+    flex: 1; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 14px; outline: none;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  .btn-pink {
+    min-height: 44px; padding: 0 16px; border: none; border-radius: 99px; font-size: 14px; font-weight: 600;
+    background: var(--accent); color: #fff; cursor: pointer;
+  }
+  .btn-ghost { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 14px; cursor: pointer; }
+  .meta-row { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .meta-row select {
+    min-height: 32px; padding: 0 6px; border-radius: 8px; font-size: 12px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  .seg { display: flex; gap: 8px; margin-bottom: 12px; }
+  .seg button { flex: 1; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .cat-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px 2px; }
+  .cat-badge { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; background: var(--tint-bg); }
+  .cat-head b { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--tint-fg); }
+  .cat-head small { font-size: 11px; color: var(--tint-fg); background: var(--tint-bg); border-radius: 99px; padding: 1px 8px; }
+  .items { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--card); }
+  .item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: none; }
+  .item.done { opacity: .55; }
+  .tick {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: transparent;
+    cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff; transition: all .2s;
+  }
+  .item.done .tick { background: var(--done); border-color: var(--done); }
+  .item .lbl { flex: 1; min-width: 0; cursor: pointer; }
+  .item .lbl .n { font-size: 14px; word-break: break-word; }
+  .item.done .lbl .n { text-decoration: line-through; }
+  .item .lbl small { font-size: 11px; color: var(--muted); margin-left: 4px; }
+  .item .lbl .note { display: block; font-size: 11px; font-style: italic; color: var(--muted); }
+  .item .fav, .item .del { width: 36px; height: 44px; border: none; background: none; font-size: 14px; cursor: pointer; color: var(--text); opacity: .5; }
+  .item .fav.on { opacity: 1; }
+  .item .del { opacity: .35; }
+  .empty { text-align: center; font-size: 14px; color: var(--muted); padding: 40px 0; }
+  .panel textarea {
+    width: 100%; min-height: 90px; padding: 10px 12px; border-radius: 12px; font-size: 14px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); outline: none; resize: vertical;
+  }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; width: 100%; max-width: 360px; }
+  .modal input { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); outline: none; margin-bottom: 12px; }
+  .modal .row { display: flex; gap: 8px; justify-content: flex-end; }
+  .rec-list { max-height: 240px; overflow-y: auto; margin: 8px 0; }
+  .rec-list label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+  .toast {
+    position: fixed; bottom: calc(84px + var(--safe-b)); left: 50%; transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 13px;
+    font-weight: 600; z-index: 70; transition: opacity .3s; opacity: 0; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-around;
+    background: rgba(255, 255, 255, .92); /* fallback pour les navigateurs sans color-mix */
+    background: color-mix(in srgb, var(--card) 90%, transparent);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line); padding-bottom: var(--safe-b);
+  }
+  .tabbar button {
+    flex: 1 1 0; min-width: 0; min-height: 56px; border: none; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: clamp(9px, 2.6vw, 11px); font-weight: 500; color: var(--text); opacity: .5;
+    white-space: nowrap; overflow: hidden; padding: 4px 2px;
+  }
+  .tabbar button.on { opacity: 1; }
+  .tabbar button i { font-style: normal; font-size: clamp(15px, 4.2vw, 18px); }
+  @media (max-width: 380px) {
+    .tabbar button { font-size: 9px; gap: 1px; min-height: 52px; }
+    .tabbar button i { font-size: 15px; }
+  }
+  footer { text-align: center; margin-top: 28px; font-size: 11px; color: var(--muted); }
+  footer b { color: var(--accent); }
+  /* ---- Responsive : tablette et desktop ---- */
+  @media (min-width: 640px) {
+    body { padding: 24px 24px calc(110px + var(--safe-b)); }
+    h1 { font-size: 38px; }
+    .wrap { max-width: 640px; }
+    .add-row input, #dish { font-size: 15px; }
+  }
+  @media (min-width: 1024px) {
+    body { padding: 32px 40px 40px; }
+    .wrap { max-width: 860px; }
+    h1 { font-size: 44px; }
+    .sub { font-size: 15px; }
+    .hdr { align-items: center; }
+    .cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .item .lbl .n { font-size: 15px; }
+    .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: start; }
+    /* la tab bar devient une barre de navigation haute et large sur desktop */
+    .tabbar { position: sticky; top: 0; bottom: auto; border-top: none; border-bottom: 1px solid var(--line);
+      border-radius: 18px; margin: 0 auto 18px; max-width: 860px; left: 50%; transform: translateX(-50%); width: calc(100% - 80px); }
+    .toast { bottom: 24px; }
+  }
+  @media (min-width: 1280px) {
+    .wrap { max-width: 1000px; }
+    .items-grid { grid-template-columns: repeat(3, 1fr); }
+    .tabbar { max-width: 1000px; }
+  }
+  /* pétales sakura */
+  .petal-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+  .petal {
+    position: absolute; top: -5vh;
+    background: linear-gradient(135deg, #ffc1d6 0%, #ff9ec4 60%, #f78bb1 100%);
+    border-radius: 60% 0 60% 60%;
+    box-shadow: inset -1px -1px 2px rgba(231,84,128,.35);
+    animation: fall linear infinite; will-change: transform, opacity;
+  }
+  @keyframes fall {
+    0% { transform: translate3d(0,0,0) rotate(0deg); opacity: 0; }
+    8% { opacity: 1; } 92% { opacity: .9; }
+    100% { transform: translate3d(-8vw, 108vh, 0) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="petal-layer" id="petals" aria-hidden="true"></div>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+
+var CATS = [
+  ["legumes","Légumes","🥬"],["fruits","Fruits","🍎"],["laitages","Laitages","🥛"],
+  ["yaourts","Yaourts & desserts","🥣"],["fromages","Fromages","🧀"],["petitdej","Petit-déjeuner","☀️"],
+  ["gouter","Goûter","🍪"],["plaisir","Plaisir","🍫"],["proteines","Protéines","🥩"],
+  ["feculents","Féculents","🍚"],["sauces","Sauces & condiments","🧂"],["surgele","Surgelé","🧊"],
+  ["asiatique","Épicerie asiatique","🏮"],["hygiene","Hygiène","🧼"],["soins","Soins","🧴"],["animaux","Animaux","🐶🐱"]
+];
+var TINTED = { legumes:1, fruits:1, proteines:1, surgele:1 };
+
+var KW = {
+  legumes:"pomme de terre carotte oignon salade tomate courgette poivron concombre ail échalote brocoli avocat champignon poireau épinard haricot chou butternut châtaigne radis betterave endive céleri",
+  fruits:"pomme poire banane orange clémentine kiwi fraise framboise raisin pêche ananas melon pastèque citron mangue myrtille litchi",
+  laitages:"lait beurre crème soja",
+  yaourts:"yaourt skyr fromage blanc petit suisse dessert liégeois riz au lait semoule mousse danette actimel yop",
+  fromages:"parmesan brie emmental comté mozzarella chèvre kiri camembert raclette",
+  petitdej:"corn flakes céréales café cappuccino thé tisane pain de mie brioche madeleine cracotte confiture miel pâte à tartiner cacahuète barre compote flocon muesli granola nature valley cookie",
+  gouter:"jus kinder biscuit gâteau",
+  plaisir:"viennoiserie croissant donut muffin gaufre sablé",
+  proteines:"œuf oeuf jambon saucisse poisson saumon tofu crevette gamba poulet bœuf boeuf steak porc saint-jacques huitre huître",
+  feculents:"pâte pâtes coquillette riz risotto quenelle lentille farine nouille gnocchi vermicelle purée semoule pain",
+  sauces:"sriracha soja vinaigre huile bouillon cube sel poivre sucre cornichon moutarde mayonnaise ketchup bisque épice curry cannelle",
+  surgele:"gyoza frite steak haché mochi glace sorbet nugget edamame nem tempura",
+  asiatique:"soba ramen udon miso mirin gochujang saké nori kimchi shiitake enoki gingembre piment katsuobushi sésame bento",
+  hygiene:"papier toilette essuie-tout mouchoir gel douche savon dentifrice brosse wc vinaigre vaisselle tablette lingette éponge alu poubelle congélation charbon cartouche",
+  soins:"shampoing après-shampoing masque démêlant déodorant crème visage corps démaquillant coton baume hydroalcoolique pansement coton-tige",
+  animaux:"croquette pâtée friandise os litière"
+};
+
+function guessCat(name) {
+  var n = name.toLowerCase();
+  for (var k in KW) if (KW[k].split(" ").some(function (w) { return n.indexOf(w) > -1; })) return k;
+  return "feculents";
+}
+
+// ---- Bibliothèque de recettes françaises (les mieux notées du web, intégrées) ----
+var RECIPES = [
+  { name: "Ramen au chashu", rating: 4.9, ing: ["Ramen frais", "Poitrine de porc", "Sauce soja", "Mirin", "Saké cuisine", "Miso", "Shiitake", "Gingembre frais", "Œufs", "Pak choï", "Feuilles de nori", "Graines de sésame", "Maïs", "Oignon nouveau"] },
+  { name: "Sablés de Noël", rating: 4.8, ing: ["Farine T55", "Beurre doux", "Sucre glace", "Sucre vanillé", "Œufs", "Miel", "Cannelle"] },
+  { name: "Salade de Saint-Jacques poêlées", rating: 4.8, ing: ["Noix de Saint-Jacques", "Roquette", "Citron vert", "Huile d'olive", "Fleur de sel", "Beurre doux", "Avocat"] },
+  { name: "Huîtres et mouillettes", rating: 4.7, ing: ["Huîtres creuses n°3", "Pain de seigle", "Beurre demi-sel", "Échalotes", "Vinaigre de vin blanc", "Citron jaune", "Poivre 5 baies"] },
+  { name: "Bûche glacée cacahouète", rating: 4.7, ing: ["Glace vanille", "Cacahuètes", "Chocolat noir", "Crème liquide", "Sucre roux"] },
+  { name: "Quiche lorraine", rating: 4.8, ing: ["Pâte brisée", "Lardons", "Œufs", "Crème fraîche semi-épaisse", "Emmental râpé", "Farine", "Beurre doux"] },
+  { name: "Pâtes carbonara", rating: 4.9, ing: ["Coquillettes", "Lardons", "Œufs", "Parmesan", "Poivre 5 baies", "Ail"] },
+  { name: "Raclette", rating: 4.8, ing: ["Fromage à raclette", "Pommes de terre", "Charcuterie", "Cornichons", "Poivre 5 baies"] },
+  { name: "Tartiflette", rating: 4.8, ing: ["Reblochon", "Pommes de terre", "Lardons", "Crème fraîche semi-épaisse", "Oignons"] },
+  { name: "Gratin dauphinois", rating: 4.8, ing: ["Pommes de terre", "Crème liquide", "Ail", "Beurre doux", "Gros sel", "Poivre 5 baies"] },
+  { name: "Bœuf bourguignon", rating: 4.9, ing: ["Bœuf émincé", "Lardons", "Carottes", "Oignons", "Champignons", "Vin rouge", "Farine", "Bouillon pot-au-feu"] },
+  { name: "Crêpes", rating: 4.9, ing: ["Farine", "Œufs", "Lait demi-écrémé", "Beurre doux", "Sucre roux"] },
+  { name: "Madeleines", rating: 4.7, ing: ["Farine", "Œufs", "Beurre doux", "Sucre roux", "Miel"] },
+  { name: "Moules-frites", rating: 4.6, ing: ["Moules", "Persil", "Échalotes", "Beurre doux", "Pommes de terre", "Citron jaune"] },
+  { name: "Taboulé", rating: 4.6, ing: ["Semoule", "Tomates cerises", "Concombres", "Menthe", "Persil", "Citron jaune", "Huile d'olive"] },
+  { name: "Mug cake au chocolat", rating: 4.7, ing: ["Chocolat noir", "Beurre doux", "Farine", "Sucre roux", "Œufs"] }
+];
+
+function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+
+function searchRecipes(q) {
+  var n = norm(q);
+  if (!n) return [];
+  return RECIPES
+    .map(function (r) {
+      var rn = norm(r.name);
+      var score = 0;
+      if (rn.indexOf(n) > -1) score = 100;
+      else if (n.split(" ").some(function (w) { return w && rn.indexOf(w) > -1; })) score = 50;
+      else if (r.ing.some(function (i) { return norm(i).indexOf(n) > -1; })) score = 20;
+      return { r: r, score: score };
+    })
+    .filter(function (m) { return m.score > 0; })
+    .sort(function (a, b) { return (b.score - a.score) || (b.r.rating - a.r.rating); })
+    .map(function (m) { return m.r; });
+}
+
+function addIngredients(names) {
+  var L = active();
+  var seen = {}; L.items.forEach(function (i) { seen[i.name.toLowerCase()] = 1; });
+  var added = 0;
+  names.forEach(function (p) {
+    var k = p.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = 1;
+    L.items.push({ id: nid(), name: p.charAt(0).toUpperCase() + p.slice(1), cat: guessCat(p), qty: 1, unit: "pièce", note: "", fav: false, checked: false });
+    added++;
+  });
+  save(); render();
+  return added;
+}
+var uid = Date.now() % 1e6;
+function nid() { return "i" + (++uid); }
+
+var KEY = "ma-course-pwa";
+var HEBDO_TPL = null; // copie de la liste type (20/80 perso), pour le bouton de restauration
+function hebdoTpl() {
+  return [
+    it("Œufs plein air bio (Cultivons le Bon) ×12","proteines",12,"pièce",1),
+    it("Pur jus d'orange avec pulpe 1L","gouter",1,"bouteille",1),
+    it("Boisson soja vanille bio 1L","laitages",2,"brique",1),
+    it("GRANOLA Cookies cœur moelleux pépites 312g","gouter",1,"paquet",1),
+    it("Jambon supérieur (Le Charcutier)","proteines",1,"paquet",1),
+    it("Pur jus multifruits 2L","gouter",1,"bouteille",1),
+    it("Gnocchi 800g","feculents",1,"paquet",1),
+    it("ST MICHEL Madeleines pépites 400g","petitdej",1,"paquet",1),
+    it("Skyr nature 0% 850g","yaourts",1,"pot",1),
+    it("Cubes bouillon légumes (Maggi)","sauces",1,"boîte",1),
+    it("Pains au lait PASQUIER au levain 700g","petitdej",1,"paquet",1),
+    it("Bananes bio","fruits",10,"pièce",1),
+    it("Brie doux et crémeux 500g","fromages",1,"pièce",1),
+    it("Lait demi-écrémé UHT 6×1L","laitages",1,"pack",1),
+    it("Filets de poulet blanc 670g","proteines",1,"barquette",1),
+    it("Purée de pommes bio en bocal","petitdej",1,"bocal",1),
+    it("Chocolat Lindt","plaisir",1,"tablette",1),
+    it("Champignons blancs pieds coupés 500g","legumes",1,"barquette",1),
+    it("YOP fraise 825g","yaourts",1,"brique",1),
+    it("Concombre bio","legumes",1,"pièce",1),
+    it("Avocats à faire mûrir","fruits",3,"pièce",1),
+    it("Pancakes PASQUIER","petitdej",1,"paquet",1),
+    it("Suprêmes soufflés SAINT JEAN","proteines",1,"barquette",1),
+    it("GERVITA fromage blanc mousse","yaourts",1,"pot",1),
+    it("TANOSHI ramen au bœuf","asiatique",1,"paquet",1),
+    it("Gazpacho ALVALLE 1L","sauces",1,"brique",1),
+    it("Beurre moulé doux 250g","laitages",1,"pièce",0),
+    it("Frites McCain Just au four","surgele",1,"paquet",0),
+    it("Kiri 12 parts","fromages",1,"pack",0),
+    it("Dessert brassé coco (Andros) 4×100g","yaourts",1,"pack",0),
+    it("Coquillettes bio 500g","feculents",1,"paquet",0),
+    it("Linguine RUMMO","feculents",1,"paquet",0),
+    it("Butternut","legumes",1,"pièce",0),
+    it("Pommes de terre 2kg","legumes",1,"filet",0),
+    it("Tomates cerises grappes","legumes",1,"barquette",0),
+    it("Dés de jambon 2×75g","proteines",1,"pack",0),
+    it("COOKIE CRISP 375g","petitdej",1,"paquet",0),
+    it("Grilletine PASQUIER","gouter",1,"paquet",0),
+    it("Tartines châtaigne JARDIN BIO","petitdej",1,"paquet",0),
+    it("NATURE VALLEY caramel salé cacahuètes","petitdej",1,"boîte",0),
+    it("Café cappuccino (Nescafé)","petitdej",1,"pot",0),
+    it("Café MEO en grains 1kg","petitdej",1,"paquet",0),
+  ];
+}
+function load() {
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY));
+    // validation : un état corrompu (ou d'une ancienne version) ne doit jamais casser l'app
+    if (s && s.lists && s.lists.length && s.lists.every(function (l) { return l && Array.isArray(l.items); })) return s;
+  } catch (e) {}
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  var lists = [
+      { id: "l1", name: "Hebdo", archived: false, items: hebdoTpl() },
+      { id: "l2", name: "31 décembre", archived: false, items: [
+        it("Gambas","proteines",1,"kg",0), it("Noix de Saint-Jacques","proteines",12,"pièce",0),
+        it("Huîtres creuses n°3","proteines",24,"pièce",0), it("Bûche glacée cacahouète","surgele",1,"pièce",0),
+        it("Clémentines corses","fruits",1,"kg",0), it("Kiwis","fruits",6,"pièce",0),
+        it("Fruits rouges","fruits",2,"barquette",0), it("Citrons jaunes","fruits",2,"pièce",0),
+        it("Salade mixte","legumes",1,"paquet",0), it("Charbon de bois","hygiene",1,"paquet",0),
+        it("Châtaignes","legumes",500,"g",0), it("Butternut","legumes",1,"pièce",0)
+      ]}
+    ];
+  HEBDO_TPL = hebdoTpl();
+  return { dark: false, activeId: "l1", lists: lists };
+}
+function it(name, cat, qty, unit, fav) { return { id: nid(), name: name, cat: cat, qty: qty, unit: unit, note: "", fav: !!fav, checked: false }; }
+
+var S = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  syncPush();
+}
+
+// ---- Synchronisation collaborative (Firebase Realtime Database via son API REST) ----
+var SYNC_KEY = "ma-course-sync";
+function syncCfg() { try { return JSON.parse(localStorage.getItem(SYNC_KEY)); } catch (e) { return null; } }
+function syncOn() { var c = syncCfg(); return !!(c && c.url && c.code); }
+
+function syncPush() {
+  var c = syncCfg();
+  if (!syncOn()) return;
+  S.ts = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  fetch(c.url.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(c.code) + ".json", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(S)
+  }).catch(function () { setSyncDot(false); });
+}
+
+var syncAlive = false;
+function setSyncDot(ok) {
+  var d = document.getElementById("syncdot");
+  if (d) { d.textContent = ok ? "🟢" : "🔴"; }
+}
+
+var syncEtag = "";
+function syncStart() {
+  if (!syncOn()) return;
+  var c = syncCfg();
+  syncAlive = true;
+  (function poll() {
+    if (!syncOn()) { syncAlive = false; return; }
+    var cfg = syncCfg();
+    fetch(cfg.url.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(cfg.code) + ".json",
+      { headers: syncEtag ? { "If-None-Match": syncEtag } : {} })
+      .then(function (r) {
+        var et = r.headers.get("ETag"); if (et) syncEtag = et;
+        if (r.status === 304) return null; // rien n'a changé chez les autres : quasi zéro données
+        return r.json();
+      })
+      .then(function (d) {
+        if (d && d.ts && (!S.ts || d.ts > S.ts)) {
+          S = d;
+          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+          render();
+        }
+        setSyncDot(true);
+      })
+      .catch(function () { setSyncDot(false); })
+      .finally(function () { setTimeout(poll, 4000); });
+  })();
+}
+
+function openSettings() {
+  var c = syncCfg() || { url: "", code: "" };
+  var m = document.createElement("div");
+  m.className = "modal-bg"; m.id = "settings";
+  m.innerHTML = '<div class="modal">' +
+    "<p style='font-weight:700;margin-bottom:10px'>⚙️ Réglages</p>" +
+    "<p style='font-size:13px;color:var(--muted);margin-bottom:12px'><span id='syncdot'>" + (syncOn() ? "🟢" : "⚪") + "</span> <b>Liste partagée</b><br>Chaque modification est visible par tous ceux qui entrent le même code.</p>" +
+    "<input id='syncurl' placeholder='URL Firebase (https://xxx.firebaseio.com)' value='" + esc(c.url) + "'>" +
+    "<input id='synccode' placeholder='Code de partage (ex. famille-quilici)' value='" + esc(c.code) + "'>" +
+    "<div class='row'>" +
+    "<button class='btn-ghost' data-s='off'>Désactiver</button>" +
+    "<button class='btn-ghost' data-s='dark'>" + (S.dark ? "☀️ Mode clair" : "🌙 Mode sombre") + "</button>" +
+    "<button class='btn-pink' data-s='save'>Connecter</button></div>" +
+    "<p style='font-size:11px;color:var(--muted);margin-top:10px'>Firebase gratuit : console.firebase.google.com → Créer un projet → Realtime Database → mode test → copier l'URL.</p>" +
+    "</div>";
+  m.addEventListener("click", function (e) {
+    if (e.target === m) { m.remove(); return; }
+    var b = e.target.closest("[data-s]"); if (!b) return;
+    var v = b.getAttribute("data-s");
+    if (v === "dark") { darkToggle(); b.textContent = S.dark ? "☀️ Mode clair" : "🌙 Mode sombre"; }
+    if (v === "off") { localStorage.removeItem(SYNC_KEY); toast("Synchronisation désactivée ⚪"); m.remove(); }
+    if (v === "save") {
+      var url = document.getElementById("syncurl").value.trim();
+      var code = document.getElementById("synccode").value.trim();
+      if (!/^https:\/\/.+\.firebaseio\.com\/?$/.test(url) && !/^https:\/\/.*firebasedatabase\.app\/?$/.test(url)) { toast("URL Firebase invalide 🔴"); return; }
+      if (!code) { toast("Choisis un code de partage"); return; }
+      localStorage.setItem(SYNC_KEY, JSON.stringify({ url: url, code: code }));
+      syncPush(); toast("Liste partagée activée 🟢"); m.remove();
+      if (!syncAlive) syncStart();
+    }
+  });
+  document.body.appendChild(m);
+}
+
+var app = document.getElementById("app");
+var view = "rayons";
+var inputCat = "auto";
+var recPending = null; // résultats de recherche de recettes
+
+function esc(s) { return s.replace(/[&<>"']/g, function (c) { return { "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]; }); }
+
+function active() { return S.lists.find(function (l) { return l.id === S.activeId; }) || S.lists[0]; }
+
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 2200);
+}
+
+function addFromText(text) {
+  var parts = text.split(/[\n,;]/).map(function (p) { return p.trim(); }).filter(Boolean);
+  if (!parts.length) return;
+  var L = active();
+  var seen = {}; L.items.forEach(function (i) { seen[i.name.toLowerCase()] = 1; });
+  var added = 0;
+  parts.forEach(function (p) {
+    var k = p.toLowerCase();
+    if (seen[k]) return;
+    seen[k] = 1;
+    L.items.push({ id: nid(), name: p.charAt(0).toUpperCase() + p.slice(1), cat: inputCat === "auto" ? guessCat(p) : inputCat, qty: 1, unit: "pièce", note: "", fav: false, checked: false });
+    added++;
+  });
+  save(); render();
+  document.getElementById("quick").value = "";
+  toast(added ? added + " article" + (added > 1 ? "s" : "") + " ajouté" + (added > 1 ? "s" : "") + " 🛒" : "Déjà sur la liste ✅");
+}
+
+function toggle(id) { active().items.forEach(function (i) { if (i.id === id) i.checked = !i.checked; }); save(); render(); }
+function del(id) { var L = active(); L.items = L.items.filter(function (i) { return i.id !== id; }); save(); render(); }
+function fav(id) { active().items.forEach(function (i) { if (i.id === id) i.fav = !i.fav; }); save(); render(); }
+function uncheckAll() { active().items.forEach(function (i) { i.checked = false; }); save(); render(); toast("Liste prête pour la semaine 🔁"); }
+function switchList(id) { S.activeId = id; save(); render(); }
+function dupList() {
+  var src = active(); var id = nid();
+  S.lists.push({ id: id, name: src.name + " (copie)", archived: false, items: src.items.map(function (i) { var c = Object.assign({}, i); c.id = nid(); c.checked = false; return c; }) });
+  S.activeId = id; save(); render(); toast("Liste dupliquée ⧉");
+}
+function archList() { var L = active(); L.archived = true; var other = S.lists.find(function (l) { return !l.archived; }); S.activeId = other ? other.id : L.id; save(); render(); toast("Liste archivée 📦"); }
+function unarch(id) { S.lists.forEach(function (l) { if (l.id === id) l.archived = false; }); save(); render(); }
+function newList(name) { var id = nid(); S.lists.push({ id: id, name: name, archived: false, items: [] }); S.activeId = id; save(); render(); }
+
+function exportText() {
+  var L = active(); var out = ["🛒 " + L.name];
+  CATS.forEach(function (c) {
+    var its = L.items.filter(function (i) { return i.cat === c[0] && !i.checked; });
+    if (!its.length) return;
+    out.push("", c[2] + " " + c[1]);
+    its.forEach(function (i) { out.push("• " + i.name + " (" + i.qty + " " + i.unit + ")" + (i.note ? " — " + i.note : "")); });
+  });
+  var txt = out.join("\n");
+  if (navigator.clipboard) { navigator.clipboard.writeText(txt); toast("Liste copiée 📋"); }
+  else { prompt("Copie ta liste :", txt); }
+}
+
+function analyzeRecipe() {
+  var txt = document.getElementById("recipe").value;
+  var parts = txt.split(/[\n,;•]/).map(function (p) { return p.trim().replace(/^[-*\u2022d]+\s*/, "").replace(/^\d+\s*(g|kg|ml|cl|l|c\.\s?à\.\s?s\.?|c\.\s?à\.\s?c\.?)\s+/i, "").trim(); }).filter(Boolean);
+  var L = active(); var seen = {}; L.items.forEach(function (i) { seen[i.name.toLowerCase()] = 1; });
+  var props = []; var seen2 = {};
+  parts.forEach(function (p) {
+    var k = p.toLowerCase();
+    if (seen[k] || seen2[k] || !p) return;
+    seen2[k] = 1;
+    props.push({ name: p.charAt(0).toUpperCase() + p.slice(1), cat: guessCat(p) });
+  });
+  recPending = props;
+  render();
+}
+
+function confirmRecipe() {
+  if (!recPending) return;
+  var boxes = document.querySelectorAll(".rec-check:checked");
+  var L = active();
+  boxes.forEach(function (b) {
+    var p = recPending[+b.value];
+    L.items.push({ id: nid(), name: p.name, cat: p.cat, qty: 1, unit: "pièce", note: "", fav: false, checked: false });
+  });
+  var n = boxes.length;
+  recPending = null; save(); render();
+  toast(n + " ingrédient(s) ajouté(s) 👨‍🍳");
+}
+
+function darkToggle() { S.dark = !S.dark; save(); render(); }
+
+// kcal estimées par article (par unité déclarée, multipliées par la quantité)
+var KCAL = [
+  ["œufs plein air",77],["jus d'orange",450],["soja vanille",390],["granola",1470],
+  ["jambon superieur",200],["jus multifruits",900],["gnocchi",1000],["madeleines",1820],
+  ["skyr",485],["bouillon",100],["pains au lait",2030],["bananes",107],["brie",1670],
+  ["lait demi-ecreme",276],["poulet blanc",740],["puree de pommes",360],["lindt",535],
+  ["champignons",110],["yop",726],["concombre",15],["avocats",160],["pancakes",980],
+  ["supremes",500],["gervita",420],["tanoshi",400],["gazpacho",320],["beurre",1863],
+  ["frites",1500],["kiri",560],["dessert brasse coco",420],["coquillettes",1770],
+  ["linguine",1770],["butternut",400],["pommes de terre",1620],["tomates cerises",45],
+  ["des de jambon",172],["cookie crisp",1500],["grilletine",1060],["tartines chatagne",875],
+  ["nature valley",470],["cappuccino",500],["cafe meo",0],["parmigiano",804]
+];
+function kcalOf(i) {
+  var n = norm(i.name);
+  for (var k = 0; k < KCAL.length; k++) if (n.indexOf(KCAL[k][0]) > -1) return KCAL[k][1] * i.qty;
+  return 0;
+}
+// prix indicatif moyen par article (base Auchan, par unité déclarée, multiplié par la quantité)
+var PRIX = [
+  ["œufs plein air",3.6],["jus d'orange",2.2],["soja vanille",1.9],["granola",2.6],
+  ["jambon superieur",3.2],["jus multifruits",3.2],["gnocchi",1.9],["madeleines",3.5],
+  ["skyr",2.6],["bouillon",1.5],["pains au lait",2.7],["bananes",0.35],["brie",4.5],
+  ["lait demi-ecreme",5.4],["poulet blanc",8.5],["puree de pommes",2.8],["lindt",2.5],
+  ["champignons",2.6],["yop",2.1],["concombre",1.2],["avocats",1.3],["pancakes",2.2],
+  ["supremes",3.8],["gervita",1.6],["tanoshi",2.8],["gazpacho",3.2],["beurre",2.4],
+  ["frites",3.5],["kiri",3.2],["dessert brasse coco",1.9],["coquillettes",1.6],
+  ["linguine",2.3],["butternut",2.5],["pommes de terre",3.2],["tomates cerises",2.5],
+  ["des de jambon",2.0],["cookie crisp",3.4],["grilletine",2.0],["tartines chatagne",3.2],
+  ["nature valley",3.5],["cappuccino",4.5],["cafe meo",12.9],["parmigiano",4.5]
+];
+function priceOf(i) {
+  var n = norm(i.name);
+  for (var k = 0; k < PRIX.length; k++) if (n.indexOf(PRIX[k][0]) > -1) return PRIX[k][1] * i.qty;
+  return 0;
+}
+function render() {
+  document.documentElement.setAttribute("data-theme", S.dark ? "dark" : "light");
+  var L = active();
+  var total = L.items.length, done = L.items.filter(function (i) { return i.checked; }).length;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  var items = view === "todo" ? L.items.filter(function (i) { return !i.checked; }) : L.items;
+
+  var catBlocks = [];
+  CATS.forEach(function (c) {
+    var its = items.filter(function (i) { return i.cat === c[0]; });
+    if (!its.length) return;
+    var rows = its.map(function (i) {
+      return '<div class="item' + (i.checked ? " done" : "") + '">' +
+        '<button class="tick" data-act="toggle" data-id="' + i.id + '" aria-label="Cocher">' + (i.checked ? "✓" : "") + '</button>' +
+        '<div class="lbl" data-act="toggle" data-id="' + i.id + '"><span class="n">' + esc(i.name) + '</span>' +
+        (i.qty > 1 || i.unit !== "pièce" ? "<small>· " + i.qty + " " + esc(i.unit) + "</small>" : "") +
+        (function () { var k = kcalOf(i), p = priceOf(i), s = [];
+          if (k) s.push(k + " kcal"); if (p) s.push("≈" + p.toFixed(2).replace(".", ",") + " €");
+          return s.length ? '<small title="kcal : valeurs Ciqual · prix : moyenne indicative Auchan (commandes 2025-2026, hors promos)">· ' + s.join(" · ") + "</small>" : ""; })() +
+        (i.note ? '<span class="note">' + esc(i.note) + "</span>" : "") + "</div>" +
+        '<button class="fav' + (i.fav ? " on" : "") + '" data-act="fav" data-id="' + i.id + '">' + (i.fav ? "⭐" : "☆") + '</button>' +
+        '<button class="del" data-act="del" data-id="' + i.id + '">🗑️</button></div>';
+    }).join("");
+    catBlocks.push('<div><div class="cat-head"><span class="cat-badge">' + c[2] + "</span><b>" + esc(c[1]) + "</b><small>" + its.length + "</small></div>" +
+      '<div class="items">' + rows + "</div></div>");
+  });
+  var catBlocksHtml = catBlocks.length ? '<div class="items-grid">' + catBlocks.join("") + "</div>" : "";
+
+  var live = S.lists.filter(function (l) { return !l.archived; });
+  var dead = S.lists.filter(function (l) { return l.archived; });
+  var tabs = live.map(function (l) {
+    return '<button class="tab' + (l.id === L.id ? " active" : "") + '" data-act="list" data-id="' + l.id + '">' + esc(l.name) + "</button>";
+  }).join("") + '<button class="tab" data-act="newlist">＋</button>';
+
+  var recHtml = "";
+  if (recPending) {
+    recHtml = recPending.length
+      ? recPending.map(function (r, ix) {
+          var L2 = active();
+          var ing = r.ing.map(function (i, k) {
+            var already = L2.items.some(function (x) { return norm(x.name) === norm(i); });
+            return '<label><input class="rec-check" type="checkbox" data-r="' + ix + '" data-ing="' + k + '"' + (already ? "" : " checked") + '> <span style="flex:1">' + esc(i) + "</span>" + (already ? "<small style='color:var(--muted)'>déjà sur la liste</small>" : "") + "</label>";
+          }).join("");
+          return '<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:14px">' + esc(r.name) + '</b><small style="color:var(--accent);font-weight:700">⭐ ' + r.rating.toFixed(1) + "/5</small></div>" +
+            '<div class="rec-list" style="margin:0">' + ing + '</div>' +
+            '<button class="btn-pink" style="font-size:13px" data-act="recadd" data-i="' + ix + '">＋ Ajouter à ma liste</button></div>';
+        }).join("")
+      : '<p style="font-size:13px;color:var(--muted)">Aucune recette trouvée. Essaie : ramen, quiche, sablés, carbonara…</p>';
+  }
+
+  app.innerHTML =
+    '<div class="hdr"><div><p class="eyebrow">🌸 Ma liste de course</p>' +
+    '<h1>Ta liste,<br><span>pétalement simple.</span></h1>' +
+    '<p class="sub">Le frais, le drive et le surgelé, dans un seul hanami.</p></div>' +
+    '<button class="icon-btn" data-act="dark" aria-label="Mode sombre">' + (S.dark ? "☀️" : "🌙") + "</button></div>" +
+    '<div class="sep"></div>' +
+    '<div class="tabs">' + tabs + "</div>" +
+    '<div class="cards-2">' +
+    '<div class="card"><div class="prog-row"><b>' + esc(L.name) + "</b><small>" + done + "/" + total + " achetés</small></div>" +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<p style="margin:6px 0 0;font-size:12px;color:var(--muted)">Panier estimé : <b style="color:var(--accent)">≈ ' +
+    (function () { var s = 0, p = 0; L.items.forEach(function (i) { s += kcalOf(i); p += priceOf(i); });
+      return s ? Math.round(s).toLocaleString("fr-FR") + " kcal" : "—"; })() +
+    "</b> · <b style=\"color:var(--accent2,#e07a9b)\">≈ " +
+    (function () { var p = 0; L.items.forEach(function (i) { p += priceOf(i); });
+      return p ? p.toFixed(2).replace(".", ",") + " €" : "—"; })() + "</b></p>" +
+    '<p style="margin:2px 0 0;font-size:10.5px;color:var(--muted);opacity:.8">kcal : tables Ciqual · prix : moyenne indicative Auchan (commandes 2025-2026, hors promos)</p>' +
+    '<div class="chips">' +
+    '<button class="chip" data-act="uncheck">🔁 Tout décocher</button>' +
+    '<button class="chip" data-act="tpl">🧩 Restaurer la liste type</button>' +
+    '<button class="chip" data-act="dup">⧉ Dupliquer</button>' +
+    '<button class="chip" data-act="arch">📦 Archiver</button>' +
+    '<button class="chip" data-act="export">📋 Exporter</button></div></div>' +
+    '<div class="card"><div class="add-row">' +
+    '<input id="quick" placeholder="kiwi, clémentines, citron jaune…">' +
+    '<button class="btn-ghost" data-act="voice" aria-label="Dicter">🎙️</button>' +
+    '<button class="btn-pink" data-act="add">Ajouter</button></div>' +
+    '<div class="meta-row"><span>Rayon :</span><select id="catsel"><option value="auto">🪄 Auto</option>' +
+    CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[2] + " " + esc(c[1]) + "</option>"; }).join("") +
+    "</select></div></div></div>" +
+    '<button class="card" style="width:100%;text-align:left;font-weight:600;font-size:14px" data-act="rectoggle">👨‍🍳 Ajouter depuis une recette</button>' +
+    (document.body._recOpen
+      ? '<div class="card panel">' +
+        '<input id="dish" placeholder="Un plat, un dessert, une entrée… ex. ramen, sablés, carbonara" style="width:100%;min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--text);outline:none;margin-bottom:8px">' +
+        '<div class="chips"><button class="btn-pink" data-act="findrec">🔍 Trouver la recette</button></div>' +
+        '<div style="margin-top:8px">' + recHtml + "</div></div>"
+      : "") +
+    '<div class="seg">' +
+    '<button class="' + (view === "rayons" ? "active" : "") + '" data-act="v-rayons">🏬 Par rayon</button>' +
+    '<button class="' + (view === "todo" ? "active" : "") + '" data-act="v-todo">✅ À acheter</button></div>' +
+    (catBlocksHtml || '<p class="empty">' + (view === "todo" ? "Tout est acheté, bravo ! 🎉" : "Liste vide : ajoute tes articles ⬆️") + "</p>") +
+    (dead.length ? '<div class="card" style="margin-top:12px"><p style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px">📦 Listes archivées</p><div class="chips">' +
+      dead.map(function (l) { return '<button class="chip" data-act="unarch" data-id="' + l.id + '">↩︎ ' + esc(l.name) + "</button>"; }).join("") + "</div></div>" : "") +
+    "<footer>🌸 Ma liste de course<br>App créée par <b>Laurent Quilici</b> · © 2026 · v1.5</footer>";
+
+  var sel = document.getElementById("catsel");
+  if (sel) sel.value = inputCat;
+}
+
+// Pétales
+(function () {
+  var layer = document.getElementById("petals");
+  for (var i = 0; i < 11; i++) {
+    var p = document.createElement("span");
+    p.className = "petal";
+    var size = 7 + Math.random() * 8;
+    p.style.left = (Math.random() * 96) + "vw";
+    p.style.width = size + "px";
+    p.style.height = (size * 0.82) + "px";
+    p.style.animationDuration = (14 + Math.random() * 12) + "s";
+    p.style.animationDelay = (-Math.random() * 20) + "s";
+    p.style.opacity = 0.25 + Math.random() * 0.3;
+    layer.appendChild(p);
+  }
+})();
+
+// Interactions
+app.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-act]");
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  var id = el.getAttribute("data-id");
+  if (act === "toggle") toggle(id);
+  else if (act === "del") del(id);
+  else if (act === "fav") fav(id);
+  else if (act === "list") switchList(id);
+  else if (act === "unarch") unarch(id);
+  else if (act === "add") addFromText(document.getElementById("quick").value);
+  else if (act === "uncheck") uncheckAll();
+  else if (act === "tpl") {
+    if (confirm("Restaurer la liste type (tes produits récurrents 20/80) sur la liste « " + active().name + " » ?\n\nLes articles actuels seront remplacés.")) {
+      var L = active();
+      L.items = JSON.parse(JSON.stringify(HEBDO_TPL || hebdoTpl()));
+      L.items.forEach(function (i) { i.id = nid(); });
+      save(); render(); toast("Liste type restaurée 🧩");
+    }
+  }
+  else if (act === "dup") dupList();
+  else if (act === "arch") archList();
+  else if (act === "export") exportText();
+  else if (act === "dark") darkToggle();
+  else if (act === "v-rayons") { view = "rayons"; render(); }
+  else if (act === "v-todo") { view = "todo"; render(); }
+  else if (act === "rectoggle") { document.body._recOpen = !document.body._recOpen; render(); }
+  else if (act === "findrec") { recPending = searchRecipes(document.getElementById("dish").value); render(); }
+  else if (act === "recadd") {
+    var r = recPending[+el.getAttribute("data-i")];
+    var names = [];
+    document.querySelectorAll('.rec-check[data-r="' + el.getAttribute("data-i") + '"]:checked').forEach(function (b) { names.push(r.ing[+b.getAttribute("data-ing")]); });
+    var n = addIngredients(names);
+    toast(n ? n + " ingrédient(s) ajouté(s) 👨‍🍳" : "Déjà sur la liste ✅");
+  }
+  else if (act === "newlist") {
+    var name = prompt("Nom de la nouvelle liste :", "Hebdo " + new Date().getDate());
+    if (name && name.trim()) newList(name.trim());
+  }
+  else if (act === "voice") {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Dictée non disponible 🎙️"); return; }
+    var r = new SR(); r.lang = "fr-FR"; r.onresult = function (ev) { addFromText(ev.results[0][0].transcript); };
+    r.onerror = function () { toast("Dictée indisponible 🎙️"); };
+    r.start(); toast("Je t'écoute… 🎙️");
+  }
+});
+
+app.addEventListener("change", function (e) {
+  if (e.target.id === "catsel") inputCat = e.target.value;
+});
+
+app.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && e.target.id === "quick") addFromText(e.target.value);
+  if (e.key === "Enter" && e.target.id === "dish") { recPending = searchRecipes(e.target.value); render(); }
+});
+
+// Tab bar iOS
+var tb = document.createElement("div");
+tb.className = "tabbar";
+tb.innerHTML =
+  '<button data-v="rayons"><i>🛍</i>Liste</button>' +
+  '<button data-v="todo"><i>✅</i>À acheter</button>' +
+  '<button data-v="add"><i>➕</i>Ajouter</button>' +
+  '<button data-v="rec"><i>👨‍🍳</i>Recette</button>' +
+  '<button data-v="dark"><i>⚙️</i>Réglages</button>';
+document.body.appendChild(tb);
+tb.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  var v = b.getAttribute("data-v");
+  if (v === "rayons" || v === "todo") { view = v; render(); }
+  else if (v === "add") { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(function () { var q = document.getElementById("quick"); if (q) q.focus(); }, 250); }
+  else if (v === "rec") { document.body._recOpen = !document.body._recOpen; render(); }
+  else if (v === "dark") openSettings();
+  tb.querySelectorAll("button").forEach(function (x) { x.classList.remove("on"); });
+  b.classList.add("on");
+});
+
+// démarrage blindé : aucune erreur ne doit laisser une page blanche
+try { render(); } catch (e) {
+  try { localStorage.removeItem(KEY); } catch (e2) {}
+  try { S = load(); render(); toast("État local réparé 🔧"); } catch (e3) {
+    document.body.innerHTML = "<div style='padding:40px;text-align:center;font-family:sans-serif'><h2>🌸 Petit souci d'affichage</h2><p style='opacity:.7;margin:12px 0'>Essaie de recharger la page (Ctrl+F5).<br>Si le problème persiste, vide le cache du navigateur.</p><button onclick='localStorage.clear();location.reload()' style='padding:10px 18px;border:none;border-radius:12px;background:#e07a9b;color:#fff;font-size:14px;font-weight:600'>Réparer et recharger</button></div>";
+  }
+}
+try { syncStart(); } catch (e) {}
+</script>
+</body>
+</html>

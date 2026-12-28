@@ -400,6 +400,7 @@ function setSyncDot(ok) {
   if (d) { d.textContent = ok ? "🟢" : "🔴"; }
 }
 
+var syncEtag = "";
 function syncStart() {
   if (!syncOn()) return;
   var c = syncCfg();
@@ -407,8 +408,13 @@ function syncStart() {
   (function poll() {
     if (!syncOn()) { syncAlive = false; return; }
     var cfg = syncCfg();
-    fetch(cfg.url.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(cfg.code) + ".json")
-      .then(function (r) { return r.json(); })
+    fetch(cfg.url.replace(/\/+$/, "") + "/rooms/" + encodeURIComponent(cfg.code) + ".json",
+      { headers: syncEtag ? { "If-None-Match": syncEtag } : {} })
+      .then(function (r) {
+        var et = r.headers.get("ETag"); if (et) syncEtag = et;
+        if (r.status === 304) return null; // rien n'a changé chez les autres : quasi zéro données
+        return r.json();
+      })
       .then(function (d) {
         if (d && d.ts && (!S.ts || d.ts > S.ts)) {
           S = d;
@@ -418,7 +424,7 @@ function syncStart() {
         setSyncDot(true);
       })
       .catch(function () { setSyncDot(false); })
-      .finally(function () { setTimeout(poll, 3000); });
+      .finally(function () { setTimeout(poll, 4000); });
   })();
 }
 
@@ -676,7 +682,7 @@ function render() {
     (catBlocksHtml || '<p class="empty">' + (view === "todo" ? "Tout est acheté, bravo ! 🎉" : "Liste vide : ajoute tes articles ⬆️") + "</p>") +
     (dead.length ? '<div class="card" style="margin-top:12px"><p style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px">📦 Listes archivées</p><div class="chips">' +
       dead.map(function (l) { return '<button class="chip" data-act="unarch" data-id="' + l.id + '">↩︎ ' + esc(l.name) + "</button>"; }).join("") + "</div></div>" : "") +
-    "<footer>🌸 Ma liste de course<br>App créée par <b>Laurent Quilici</b> · © 2026 · v1.4</footer>";
+    "<footer>🌸 Ma liste de course<br>App créée par <b>Laurent Quilici</b> · © 2026 · v1.5</footer>";
 
   var sel = document.getElementById("catsel");
   if (sel) sel.value = inputCat;

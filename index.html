@@ -227,7 +227,9 @@ var CATS = [
   ["yaourts","Yaourts & desserts","🥣"],["fromages","Fromages","🧀"],["petitdej","Petit-déjeuner","☀️"],
   ["gouter","Goûter","🍪"],["plaisir","Plaisir","🍫"],["proteines","Protéines","🥩"],
   ["feculents","Féculents","🍚"],["sauces","Sauces & condiments","🧂"],["surgele","Surgelé","🧊"],
-  ["asiatique","Épicerie asiatique","🏮"],["hygiene","Hygiène","🧼"],["soins","Soins","🧴"],["animaux","Animaux","🐶🐱"]
+  ["asiatique","Épicerie asiatique","🏮"],["lessive","Lessive & adoucissant","🧺"],["vaisselle","Vaisselle","🧽"],
+  ["hygiene","Hygiène","🧼"],["soins","Soins","🧴"],["animaux","Animaux","🐶🐱"],
+  ["exterieur","Jardin & extérieur","🌿"]
 ];
 var TINTED = { legumes:1, fruits:1, proteines:1, surgele:1 };
 
@@ -245,15 +247,48 @@ var KW = {
   sauces:"sriracha soja vinaigre huile bouillon cube sel poivre sucre cornichon moutarde mayonnaise ketchup bisque épice curry cannelle",
   surgele:"gyoza frite steak haché mochi glace sorbet nugget edamame nem tempura",
   asiatique:"soba ramen udon miso mirin gochujang saké nori kimchi shiitake enoki gingembre piment katsuobushi sésame bento",
-  hygiene:"papier toilette essuie-tout mouchoir gel douche savon dentifrice brosse wc vinaigre vaisselle tablette lingette éponge alu poubelle congélation charbon cartouche",
+  lessive:"lessive adoucissant assouplissant linge capsule détachant detacheant soupline",
+  vaisselle:"vaisselle éponge liquide vaisselle pastille lave-vaisselle lave-vaisselle scotch savon noir",
+  exterieur:"charbon barbecue braise citronnelle moustique moustiquaire bougie allumettes insecte lacquer",
+  hygiene:"papier toilette essuie-tout mouchoir gel douche dentifrice brosse wc vinaigre alu poubelle congélation cartouche savon",
   soins:"shampoing après-shampoing masque démêlant déodorant crème visage corps démaquillant coton baume hydroalcoolique pansement coton-tige",
   animaux:"croquette pâtée friandise os litière"
 };
+// catégories personnalisées créées par l'utilisateur (stockées dans S, donc synchronisées)
+function allCats() {
+  var extra = (S && S.customCats) ? S.customCats : [];
+  return CATS.concat(extra);
+}
+function addCustomCat(label, emoji) {
+  if (!label) return "Donne un nom à ta catégorie";
+  if (allCats().some(function (c) { return c[1].toLowerCase() === label.toLowerCase(); })) return "Cette catégorie existe déjà";
+  if (!S.customCats) S.customCats = [];
+  var id = "c" + Date.now();
+  S.customCats.push([id, label.charAt(0).toUpperCase() + label.slice(1), (emoji || "🛍").slice(0, 3)]);
+  return null;
+}
+function delCustomCat(id) {
+  var used = 0;
+  S.lists.forEach(function (L) { (L.items || []).forEach(function (i) { if (i.cat === id) used++; }); });
+  if (used) return "Impossible : " + used + " article(s) utilisent cette catégorie. Déplace-les ou supprime-les d'abord.";
+  S.customCats = S.customCats.filter(function (c) { return c[0] !== id; });
+  return null;
+}
 
 function guessCat(name) {
   var n = name.toLowerCase();
-  for (var k in KW) if (KW[k].split(" ").some(function (w) { return n.indexOf(w) > -1; })) return k;
-  return "feculents";
+  var best = null, bestLen = 0;
+  // priorité aux catégories perso : « apéro » matche la catégorie Apéro si elle existe
+  var extra = (S && S.customCats) ? S.customCats : [];
+  extra.forEach(function (c) {
+    c[1].toLowerCase().split(/\s+/).forEach(function (w) {
+      if (w.length > 2 && n.indexOf(w) > -1 && w.length > bestLen) { best = c[0]; bestLen = w.length; }
+    });
+  });
+  for (var k in KW) KW[k].split(" ").forEach(function (w) {
+    if (w.length > 2 && n.indexOf(w) > -1 && w.length > bestLen) { best = k; bestLen = w.length; }
+  });
+  return best || "feculents";
 }
 
 // ---- Bibliothèque de recettes françaises (les mieux notées du web, intégrées) ----
@@ -374,7 +409,7 @@ function load() {
         it("Huîtres creuses n°3","proteines",24,"pièce",0), it("Bûche glacée cacahouète","surgele",1,"pièce",0),
         it("Clémentines corses","fruits",1,"kg",0), it("Kiwis","fruits",6,"pièce",0),
         it("Fruits rouges","fruits",2,"barquette",0), it("Citrons jaunes","fruits",2,"pièce",0),
-        it("Salade mixte","legumes",1,"paquet",0), it("Charbon de bois","hygiene",1,"paquet",0),
+        it("Salade mixte","legumes",1,"paquet",0), it("Charbon de bois","exterieur",1,"paquet",0),
         it("Châtaignes","legumes",500,"g",0), it("Butternut","legumes",1,"pièce",0)
       ]}
     ];
@@ -455,6 +490,13 @@ function openSettings() {
     "<button class='btn-ghost' data-s='dark'>" + (S.dark ? "☀️ Mode clair" : "🌙 Mode sombre") + "</button>" +
     "<button class='btn-pink' data-s='save'>Connecter</button></div>" +
     "<p style='font-size:11px;color:var(--muted);margin-top:10px'>Firebase gratuit : console.firebase.google.com → Créer un projet → Realtime Database → mode test → copier l'URL.</p>" +
+    "<p style='font-weight:700;margin:16px 0 8px'>🛍 Mes catégories</p>" +
+    "<div id='catlist' style='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px'>" +
+    ((S.customCats || []).map(function (c) { return "<button class='btn-ghost' data-s='delcat' data-id='" + c[0] + "'>" + c[2] + " " + esc(c[1]) + " ✕</button>"; }).join("") || "<p style='font-size:12px;color:var(--muted)'>Aucune catégorie perso pour l'instant.</p>") + "</div>" +
+    "<div class='row' style='justify-content:flex-start'>" +
+    "<input id='newcatname' placeholder='Nom (ex. Boissons du WE)' style='flex:1'>" +
+    "<input id='newcatemoji' placeholder='🍺' style='width:56px;text-align:center'>" +
+    "<button class='btn-pink' data-s='addcat'>Créer</button></div>" +
     "</div>";
   m.addEventListener("click", function (e) {
     if (e.target === m) { m.remove(); return; }
@@ -462,6 +504,16 @@ function openSettings() {
     var v = b.getAttribute("data-s");
     if (v === "dark") { darkToggle(); b.textContent = S.dark ? "☀️ Mode clair" : "🌙 Mode sombre"; }
     if (v === "off") { localStorage.removeItem(SYNC_KEY); toast("Synchronisation désactivée ⚪"); m.remove(); }
+    if (v === "addcat") {
+      var err = addCustomCat((document.getElementById("newcatname").value || "").trim(), document.getElementById("newcatemoji").value.trim());
+      if (err) { toast(err); return; }
+      save(); toast("Catégorie créée 🛍"); m.remove(); openSettings();
+    }
+    if (v === "delcat") {
+      var err2 = delCustomCat(b.getAttribute("data-id"));
+      if (err2) { toast(err2); return; }
+      save(); toast("Catégorie supprimée"); m.remove(); openSettings();
+    }
     if (v === "save") {
       var url = document.getElementById("syncurl").value.trim();
       var code = document.getElementById("synccode").value.trim();
@@ -524,7 +576,7 @@ function newList(name) { var id = nid(); S.lists.push({ id: id, name: name, arch
 
 function exportText() {
   var L = active(); var out = ["🛒 " + L.name];
-  CATS.forEach(function (c) {
+  allCats().forEach(function (c) {
     var its = L.items.filter(function (i) { return i.cat === c[0] && !i.checked; });
     if (!its.length) return;
     out.push("", c[2] + " " + c[1]);
@@ -609,7 +661,7 @@ function render() {
   var items = view === "todo" ? L.items.filter(function (i) { return !i.checked; }) : L.items;
 
   var catBlocks = [];
-  CATS.forEach(function (c) {
+  allCats().forEach(function (c) {
     var its = items.filter(function (i) { return i.cat === c[0]; });
     if (!its.length) return;
     var rows = its.map(function (i) {
@@ -685,7 +737,7 @@ function render() {
     '<button class="btn-ghost" data-act="voice" aria-label="Dicter">🎙️</button>' +
     '<button class="btn-pink" data-act="add">Ajouter</button></div>' +
     '<div class="meta-row"><span>Rayon :</span><select id="catsel"><option value="auto">🪄 Auto</option>' +
-    CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[2] + " " + esc(c[1]) + "</option>"; }).join("") +
+    allCats().map(function (c) { return '<option value="' + c[0] + '">' + c[2] + " " + esc(c[1]) + "</option>"; }).join("") +
     "</select></div></div></div>" +
     '<button class="card" style="width:100%;text-align:left;font-weight:600;font-size:14px" data-act="rectoggle">👨‍🍳 Ajouter depuis une recette</button>' +
     (document.body._recOpen
@@ -700,7 +752,7 @@ function render() {
     (catBlocksHtml || '<p class="empty">' + (view === "todo" ? "Tout est acheté, bravo ! 🎉" : "Liste vide : ajoute tes articles ⬆️") + "</p>") +
     (dead.length ? '<div class="card" style="margin-top:12px"><p style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px">📦 Listes archivées</p><div class="chips">' +
       dead.map(function (l) { return '<button class="chip" data-act="unarch" data-id="' + l.id + '">↩︎ ' + esc(l.name) + "</button>"; }).join("") + "</div></div>" : "") +
-    "<footer>🌸 Ma liste de course<br>App créée par <b>Laurent Quilici</b> · © 2026 · v1.7</footer>";
+    "<footer>🌸 Ma liste de course<br>App créée par <b>Laurent Quilici</b> · © 2026 · v1.8</footer>";
 
   var sel = document.getElementById("catsel");
   if (sel) sel.value = inputCat;
